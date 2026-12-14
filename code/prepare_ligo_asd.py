@@ -10,9 +10,9 @@ from scipy.ndimage import median_filter
 # Input / output
 # ============================================================
 
-root = Path(__file__).resolve().parents[1]
-input_path = root / "data" / "fig05" / "LLO_O4b_ASD.csv"
-output_dir = root / "work" / "fig05"
+code_dir = Path(__file__).resolve().parent
+input_path = code_dir / "data" / "ligo" / "LLO_O4b_ASD.csv"
+output_dir = code_dir.parent / "reproduced" / "ligo"
 output_dir.mkdir(parents=True, exist_ok=True)
 
 output_path = output_dir / "LLO_O4b_ASD_simple.csv"
@@ -30,7 +30,7 @@ f_transition = 900
 
 
 # ============================================================
-# Low-frequency filter parameters: f < 1 kHz
+# Low-frequency filter parameters below f_transition
 # ============================================================
 
 window_low = 11
@@ -45,7 +45,7 @@ merge_gap = 1
 
 
 # ============================================================
-# High-frequency filter parameters: f >= 1 kHz
+# High-frequency filter parameters at or above f_transition
 # ============================================================
 
 # Estimate local broadband floor from the lower part of the
@@ -458,7 +458,7 @@ ax.scatter(
     label="removed spectral-line points"
 )
 
-# Show 1-kHz algorithm transition
+# Show the transition between the two filters.
 ax.axvline(
     f_transition,
     lw=1.0,

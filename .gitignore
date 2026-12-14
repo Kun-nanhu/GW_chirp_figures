@@ -1,5 +1,6 @@
 /work/
 /reproduced/
+/code/reproduced/
 .ipynb_checkpoints/
 __pycache__/
 .venv/
