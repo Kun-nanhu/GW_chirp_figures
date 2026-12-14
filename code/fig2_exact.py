@@ -3,7 +3,7 @@
 import sys, numpy as np
 from scipy.special import wofz
 from pathlib import Path
-d = Path(sys.argv[1]) / "data/fig02"
+d = Path(sys.argv[1])
 f = dict(np.load(d/"fast_chirp_plot.npz"))
 s = f["scaled_time"]; num = f["numerical_envelope"]
 al = float(f["alpha_rad_s2"]); Q = float(f["quality_factor"]); w0 = 2*np.pi*float(f["f0_hz"])

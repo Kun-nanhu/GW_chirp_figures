@@ -10,9 +10,9 @@ from scipy.ndimage import median_filter
 # Input / output
 # ============================================================
 
-code_dir = Path(__file__).resolve().parent
-input_path = code_dir / "data" / "ligo" / "LLO_O4b_ASD.csv"
-output_dir = code_dir.parent / "reproduced" / "ligo"
+root = Path(__file__).resolve().parents[1]
+input_path = root / "data" / "ligo" / "LLO_O4b_ASD.csv"
+output_dir = root / "reproduced" / "ligo"
 output_dir.mkdir(parents=True, exist_ok=True)
 
 output_path = output_dir / "LLO_O4b_ASD_simple.csv"

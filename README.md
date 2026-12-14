@@ -1,6 +1,26 @@
 # Resonant detection of high-frequency gravitational waves
 
-Figure reproduction for *Resonant detection of high-frequency gravitational waves: response framework and sensitivity reach*. This repository includes the plotting code and input data for the seven figures in the final manuscript.
+Figures and reproduction code for *Resonant detection of high-frequency gravitational waves: response framework and sensitivity reach*.
+
+[Paper figures](#paper-figures) · [Reproduce the figures](#reproduce-the-figures) · [Input data](data/)
+
+![Overview of Figures 1–7, from the fast-chirp schematic to the reach curves and coherence-time calculations](figures/overview.png)
+
+## Paper figures
+
+The [`figures/`](figures/) directory contains the seven vector PDFs used in the manuscript. The overview above was rendered from those PDFs. Plotting scripts are in [`code/`](code/) and the inputs are in [`data/`](data/).
+
+| Figure | Topic | Download | Reproduction source |
+| --- | --- | --- | --- |
+| 1 | Coherent excitation by a fast chirp | [PDF](figures/fig01-coherent-excitation.pdf) | [Schematic script](code/fig1_schematic.py) |
+| 2 | Time-domain response to a slow chirp | [PDF](figures/fig02-slow-chirp.pdf) | Notebook and [slow-chirp envelope](data/time_domain/slow_chirp_plot.npz) |
+| 3 | Time-domain response to a fast chirp | [PDF](figures/fig03-fast-chirp.pdf) | Notebook, [fast-chirp envelope](data/time_domain/fast_chirp_plot.npz), and [peak calculation](code/fig2_exact.py) |
+| 4 | Windowed Fourier spectrum of a chirp | [PDF](figures/fig04-windowed-spectrum.pdf) | Notebook |
+| 5 | Resonant Fourier amplitude and spectral width | [PDF](figures/fig05-frequency-response.pdf) | Notebook |
+| 6 | Benchmark detection reach | [PDF](figures/fig06-detection-reach.pdf) | [Reach calculation](code/make_fig6_best.py) and [processed O4b ASD](data/ligo/LLO_O4b_ASD_simple.csv) |
+| 7 | Coherence-time matching | [PDF](figures/fig07-coherence-time.pdf) | Notebook |
+
+The [plotting notebook](code/make_figures.ipynb) uses the supplied numerical envelopes as its starting point for Figures 2 and 3.
 
 ## Reproduce the figures
 
@@ -17,29 +37,15 @@ python reproduce.py
 
 On Windows PowerShell, use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` for the first two commands.
 
-The script recomputes the Figure 3 peak marker on a temporary copy of the input. It runs the notebook's plotting cells without Jupyter and writes seven PDFs and `reach_three_channels_ligo.csv` to `reproduced/`. Use `--output-dir PATH` to choose a different destination. To check the figure calculations on a machine without LaTeX, use `python reproduce.py --mathtext`. This uses Matplotlib for labels and may change their typography and placement.
+The script recomputes the Figure 3 peak marker on a temporary copy of the input. It runs the notebook's plotting cells without Jupyter and writes seven PDFs and `reach_three_channels_ligo.csv` to `reproduced/`. The PDFs use the same filenames as the reference PDFs in `figures/`. Use `--output-dir PATH` to choose a different destination. To check the figure calculations on a machine without LaTeX, use `python reproduce.py --mathtext`. This uses Matplotlib for labels and may change their typography and placement.
 
 For interactive use, install JupyterLab separately and start it from `code/`. Open `make_figures.ipynb` there. It uses the bundled peak marker and writes outputs to `code/reproduced/`.
 
-## Figure sources
-
-| Figure | Output | Source and inputs |
-| --- | --- | --- |
-| 1 | `fig1.pdf` | `code/fig01/fig1.py` renders the fast-chirp schematic. |
-| 2 | `time_domain_slow_chirp.pdf` | The notebook evaluates the coherence-time estimate and reads the supplied numerical envelope in `code/data/fig02/slow_chirp_plot.npz`. |
-| 3 | `time_domain_fast_chirp.pdf` | The notebook reads `code/data/fig02/fast_chirp_plot.npz` and evaluates the envelope estimate. `code/fig2_exact.py` computes the analytic peak marker. |
-| 4 | `windowed_chirp_spectrum.pdf` | The notebook evaluates the finite-window Fourier spectrum. |
-| 5 | `frequency_domain.pdf` | The notebook evaluates the resonant Fourier amplitude and spectral width. |
-| 6 | `reach_three_channels_ligo.pdf` | `code/make_fig6_best.py` calculates the detector reach curves using the processed Livingston O4b ASD. The CSV includes distances for the plotted curves and for the reference observation-window choices. |
-| 7 | `chirp_response_coherence_timescales.pdf` | The notebook calculates the coherence integrals. |
-
-The numerical envelopes in Figures 2 and 3 are supplied plot inputs. The workflow starts from these envelopes.
-
 ## LIGO Livingston O4b noise input
 
-`code/data/ligo/LLO_O4b_ASD.csv` contains the Livingston O4b curve from Figure 2 of the LVK [GWTC-5.0 data release](https://doi.org/10.5281/zenodo.20283666) (`f_llo_o4b` and `h_llo_o4b` in `data_behind_fig2.py`). Both ASD tables give frequency in Hz and strain amplitude spectral density in `Hz^-1/2`.
+`data/ligo/LLO_O4b_ASD.csv` contains the Livingston O4b curve from Figure 2 of the LVK [GWTC-5.0 data release](https://doi.org/10.5281/zenodo.20283666) (`f_llo_o4b` and `h_llo_o4b` in `data_behind_fig2.py`). Both ASD tables give frequency in Hz and strain amplitude spectral density in `Hz^-1/2`.
 
-Figure 6 uses `code/data/ligo/LLO_O4b_ASD_simple.csv`, a version restricted to the calibrated band used in the manuscript, with bins identified as spectral lines replaced by estimates of the local broadband ASD. Regenerate the table from the repository root.
+Figure 6 uses `data/ligo/LLO_O4b_ASD_simple.csv`, a version restricted to the calibrated band used in the manuscript, with bins identified as spectral lines replaced by estimates of the local broadband ASD. Regenerate the table from the repository root.
 
 ```sh
 python code/prepare_ligo_asd.py

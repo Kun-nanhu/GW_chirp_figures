@@ -21,7 +21,7 @@ the plotted velocity includes the derivative of the slowly varying B.
 That derivative has zero projection against the strain at fixed slow phase.
 The width of the resonator band is exaggerated for visibility. The duration
 guide follows the tangent of the Fresnel envelope at its first maximum slope.
-Run python fig1.py for PDF, SVG and PNG, or use --pdf-only without Poppler.
+Run python fig1_schematic.py for PDF, SVG and PNG, or use --pdf-only without Poppler.
 """
 
 import argparse
@@ -358,7 +358,7 @@ def make_figure():
 
 def render(outdir, pdf_only=False):
     outdir.mkdir(parents=True, exist_ok=True)
-    stem = outdir / "fig1"
+    stem = outdir / "fig01-coherent-excitation"
     pdf = stem.with_suffix(".pdf")
     with mpl.rc_context(STYLE):
         make_figure().savefig(pdf, metadata={"Title": "Figure 1", "CreationDate": None})
@@ -373,7 +373,7 @@ def render(outdir, pdf_only=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--outdir", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--outdir", type=Path, default=Path(__file__).resolve().parent / "reproduced")
     parser.add_argument(
         "--pdf-only", action="store_true", help="Skip SVG and PNG export."
     )

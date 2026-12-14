@@ -201,7 +201,7 @@ with plt.rc_context():
     # as for the three resonant-detector channels.
     # ============================================================
 
-    ligo_csv = base_dir / "data" / "ligo" / "LLO_O4b_ASD_simple.csv"
+    ligo_csv = base_dir.parent / "data" / "ligo" / "LLO_O4b_ASD_simple.csv"
 
     if not ligo_csv.is_file():
         raise FileNotFoundError(f"Could not locate LIGO ASD file:\n{ligo_csv}")
@@ -595,7 +595,7 @@ with plt.rc_context():
     fig.set_size_inches(width + 1, height + 1)
     ax.set_position([0.5 / (width + 1), 0.5 / (height + 1),
                      width / (width + 1), height / (height + 1)])
-    fig.savefig(output_dir / "reach_three_channels_ligo.pdf",
+    fig.savefig(output_dir / "fig06-detection-reach.pdf",
                 bbox_inches="tight", pad_inches=0.02,
                 metadata={"CreationDate": None, "ModDate": None})
     np.savetxt(output_dir / "reach_three_channels_ligo.csv",

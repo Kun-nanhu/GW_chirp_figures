@@ -13,14 +13,14 @@ import warnings
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT_FILES = (
-    "fig1.pdf",
-    "time_domain_slow_chirp.pdf",
-    "time_domain_fast_chirp.pdf",
-    "windowed_chirp_spectrum.pdf",
-    "frequency_domain.pdf",
-    "reach_three_channels_ligo.pdf",
+    "fig01-coherent-excitation.pdf",
+    "fig02-slow-chirp.pdf",
+    "fig03-fast-chirp.pdf",
+    "fig04-windowed-spectrum.pdf",
+    "fig05-frequency-response.pdf",
+    "fig06-detection-reach.pdf",
     "reach_three_channels_ligo.csv",
-    "chirp_response_coherence_timescales.pdf",
+    "fig07-coherence-time.pdf",
 )
 
 
@@ -35,7 +35,7 @@ def render_figures(code_dir, mathtext):
     try:
         os.chdir(code_dir)
         if mathtext:
-            from fig01.fig1 import STYLE
+            from fig1_schematic import STYLE
             from paperstyle import PAPER_RC
 
             for style in (STYLE, PAPER_RC):
@@ -91,7 +91,12 @@ def main():
             ROOT / "code", code_dir,
             ignore=shutil.ignore_patterns("reproduced", "__pycache__", ".ipynb_checkpoints"),
         )
-        subprocess.run([sys.executable, "fig2_exact.py", "."], cwd=code_dir, check=True)
+        data_dir = work / "data"
+        shutil.copytree(ROOT / "data", data_dir)
+        subprocess.run(
+            [sys.executable, "fig2_exact.py", str(data_dir / "time_domain")],
+            cwd=code_dir, check=True,
+        )
         os.environ.setdefault("MPLCONFIGDIR", str(work / "matplotlib"))
         render_figures(code_dir, args.mathtext)
         generated = code_dir / "reproduced"
