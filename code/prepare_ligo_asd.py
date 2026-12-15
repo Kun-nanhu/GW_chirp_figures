@@ -1,9 +1,51 @@
-# Adapted from Sensitivity_comparison/LIGO_O4b_data/01_prepare_ligo_o4b_data.ipynb.
+"""Reproduce the line-cleaned LIGO Livingston O4b ASD used in Figure 6."""
 
+import argparse
+import ast
 from pathlib import Path
-import numpy as np
+
 import matplotlib.pyplot as plt
+import numpy as np
 from scipy.ndimage import median_filter
+
+
+def read_gwtc_figure_data(path):
+    """Extract the two Livingston O4b arrays from the LVK plotting script."""
+    array_names = ("f_llo_o4b", "h_llo_o4b")
+    arrays = {}
+    tree = ast.parse(path.read_bytes(), filename=str(path))
+    for statement in tree.body:
+        if not isinstance(statement, ast.Assign) or len(statement.targets) != 1:
+            continue
+        target = statement.targets[0]
+        if not isinstance(target, ast.Name) or target.id not in array_names:
+            continue
+        if not isinstance(statement.value, (ast.List, ast.Tuple)):
+            raise ValueError(f"Expected a sequence of numbers for {target.id} in {path}")
+        values = []
+        for item in statement.value.elts:
+            if (
+                isinstance(item, ast.Call)
+                and isinstance(item.func, ast.Attribute)
+                and isinstance(item.func.value, ast.Name)
+                and item.func.value.id == "np"
+                and item.func.attr == "float64"
+                and len(item.args) == 1
+                and not item.keywords
+            ):
+                item = item.args[0]
+            value = ast.literal_eval(item)
+            if type(value) not in (int, float):
+                raise ValueError(f"Expected a number in {target.id} in {path}")
+            values.append(value)
+        arrays[target.id] = np.asarray(values, dtype=float)
+
+    if not all(name in arrays for name in array_names):
+        raise ValueError(f"Expected both Livingston O4b arrays in {path}")
+    frequency, asd = (arrays[name] for name in array_names)
+    if frequency.size == 0 or frequency.shape != asd.shape:
+        raise ValueError(f"Expected nonempty Livingston O4b arrays of the same length in {path}")
+    return frequency, asd
 
 
 # ============================================================
@@ -11,10 +53,15 @@ from scipy.ndimage import median_filter
 # ============================================================
 
 root = Path(__file__).resolve().parents[1]
-input_path = root / "data" / "ligo" / "LLO_O4b_ASD.csv"
-output_dir = root / "reproduced" / "ligo"
-output_dir.mkdir(parents=True, exist_ok=True)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--gwtc-figure-data", type=Path, metavar="PATH",
+    help="Read the original GWTC-5.0 data_behind_fig2.py instead of the bundled CSV.",
+)
+parser.add_argument("--output-dir", type=Path, default=root / "reproduced" / "ligo")
+args = parser.parse_args()
 
+output_dir = args.output_dir
 output_path = output_dir / "LLO_O4b_ASD_simple.csv"
 
 
@@ -62,24 +109,27 @@ high_f_spike_factor = 1.30
 # Load data
 # ============================================================
 
-tab = np.genfromtxt(
-    input_path,
-    delimiter=",",
-    names=True,
-    dtype=float,
-    encoding="utf-8"
-)
-
 expected_columns = ("frequency_hz", "asd_1_per_sqrt_hz")
-
-if tab.dtype.names != expected_columns:
-    raise ValueError(
-        f"Unexpected CSV columns: {tab.dtype.names}; "
-        f"expected {expected_columns}"
+if args.gwtc_figure_data is not None:
+    f, asd = read_gwtc_figure_data(args.gwtc_figure_data)
+else:
+    input_path = root / "data" / "ligo" / "LLO_O4b_ASD.csv"
+    tab = np.genfromtxt(
+        input_path,
+        delimiter=",",
+        names=True,
+        dtype=float,
+        encoding="utf-8"
     )
 
-f = np.asarray(tab["frequency_hz"], dtype=float)
-asd = np.asarray(tab["asd_1_per_sqrt_hz"], dtype=float)
+    if tab.dtype.names != expected_columns:
+        raise ValueError(
+            f"Unexpected CSV columns: {tab.dtype.names}; "
+            f"expected {expected_columns}"
+        )
+
+    f = np.asarray(tab["frequency_hz"], dtype=float)
+    asd = np.asarray(tab["asd_1_per_sqrt_hz"], dtype=float)
 
 
 # ============================================================
@@ -147,7 +197,7 @@ modified_high = np.zeros(len(f), dtype=bool)
 
 
 # ============================================================
-# PART I: low frequency (< 1 kHz)
+# PART I: low frequency (< 900 Hz)
 # Hampel/MAD narrow-line detection
 # ============================================================
 
@@ -288,7 +338,7 @@ modified_low[np.where(low_mask)[0][spike_low]] = True
 
 
 # ============================================================
-# PART II: high frequency (>= 1 kHz)
+# PART II: high frequency (>= 900 Hz)
 # Rolling lower-quantile broadband-floor estimator
 # ============================================================
 
@@ -367,8 +417,8 @@ n_modified = np.count_nonzero(modified)
 
 print("=== O4b broadband ASD line removal ===")
 print(f"Input points           : {n_total}")
-print(f"Modified below 1 kHz   : {n_low}")
-print(f"Modified above 1 kHz   : {n_high}")
+print(f"Modified below {f_transition:g} Hz: {n_low}")
+print(f"Modified at/above {f_transition:g} Hz: {n_high}")
 print(f"Total modified         : {n_modified}")
 print(f"Preserved unchanged    : {n_total - n_modified}")
 print(f"Modified fraction      : {100*n_modified/n_total:.3f}%")
@@ -405,6 +455,7 @@ for i in np.where(modified)[0]:
 # Only identified spectral-line points are modified.
 # ============================================================
 
+output_dir.mkdir(parents=True, exist_ok=True)
 np.savetxt(
     output_path,
     np.column_stack((f, asd_clean)),

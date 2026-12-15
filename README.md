@@ -17,7 +17,7 @@ The [`figures/`](figures/) directory contains the seven vector PDFs used in the 
 | 3 | Time-domain response to a fast chirp | [PDF](figures/fig03-fast-chirp.pdf) | Notebook, [fast-chirp envelope](data/time_domain/fast_chirp_plot.npz), and [peak calculation](code/fig2_exact.py) |
 | 4 | Windowed Fourier spectrum of a chirp | [PDF](figures/fig04-windowed-spectrum.pdf) | Notebook |
 | 5 | Resonant Fourier amplitude and spectral width | [PDF](figures/fig05-frequency-response.pdf) | Notebook |
-| 6 | Benchmark detection reach | [PDF](figures/fig06-detection-reach.pdf) | [Reach calculation](code/make_fig6_best.py) and [processed O4b ASD](data/ligo/LLO_O4b_ASD_simple.csv) |
+| 6 | Benchmark detection reach | [PDF](figures/fig06-detection-reach.pdf) | [Reach calculation](code/make_fig6_best.py), [ASD processing](code/prepare_ligo_asd.py), and [processed O4b ASD](data/ligo/LLO_O4b_ASD_simple.csv) |
 | 7 | Coherence-time matching | [PDF](figures/fig07-coherence-time.pdf) | Notebook |
 
 The [plotting notebook](code/make_figures.ipynb) uses the supplied numerical envelopes as its starting point for Figures 2 and 3.
@@ -43,12 +43,20 @@ For interactive use, install JupyterLab separately and start it from `code/`. Op
 
 ## LIGO Livingston O4b noise input
 
-`data/ligo/LLO_O4b_ASD.csv` contains the Livingston O4b curve from Figure 2 of the LVK [GWTC-5.0 data release](https://doi.org/10.5281/zenodo.20283666) (`f_llo_o4b` and `h_llo_o4b` in `data_behind_fig2.py`). Both ASD tables give frequency in Hz and strain amplitude spectral density in `Hz^-1/2`.
+[LLO_O4b_ASD.csv](data/ligo/LLO_O4b_ASD.csv) contains the published Livingston O4b strain amplitude spectral density (ASD) from Figure 2 of the [LVK GWTC-5.0 data release](https://doi.org/10.5281/zenodo.20283666). It contains the `f_llo_o4b` and `h_llo_o4b` arrays from [data_behind_fig2.py](https://zenodo.org/records/20283666/files/data_behind_fig2.py?download=1). Both CSVs list frequency in Hz and ASD in `Hz^-1/2`.
 
-Figure 6 uses `data/ligo/LLO_O4b_ASD_simple.csv`, a version restricted to the calibrated band used in the manuscript, with bins identified as spectral lines replaced by estimates of the local broadband ASD. Regenerate the table from the repository root.
+[prepare_ligo_asd.py](code/prepare_ligo_asd.py) produces the [processed ASD used in Figure 6](data/ligo/LLO_O4b_ASD_simple.csv). It selects the samples in 10–5000 Hz. Below 900 Hz it detects narrow peaks using a local median and median absolute deviation in log ASD, then replaces the flagged bins by log–log interpolation across neighboring unflagged samples. At and above 900 Hz it replaces bins more than 1.30 times the local 25th-percentile ASD with that percentile, estimated in a 25-sample moving window. The frequency grid and unflagged ASD values are retained. The Figure 6 calculation squares the processed ASD to obtain the noise PSD.
+
+Run from the repository root with the bundled input.
 
 ```sh
 python code/prepare_ligo_asd.py
 ```
 
-The regenerated CSV and a diagnostic plot are written to `reproduced/ligo/`.
+To reproduce the same result directly from the LVK release, download `data_behind_fig2.py` from the link above and pass its path.
+
+```sh
+python code/prepare_ligo_asd.py --gwtc-figure-data path/to/data_behind_fig2.py
+```
+
+Both commands write `LLO_O4b_ASD_simple.csv` and a before-and-after diagnostic plot to `reproduced/ligo/`. The processed table has 618 rows, of which 53 ASD values were replaced. `--output-dir PATH` selects another destination.
